@@ -1,0 +1,47 @@
+[project]
+name = "agentcheck"
+version = "0.1.0"
+description = "Fast, repeatable pytest tests for AI agents that call tools."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = [
+  "httpx2>=2.0",
+  "pytest>=8.4",
+  "pyyaml>=6.0",
+]
+
+[project.scripts]
+agentcheck = "agentcheck.cli:main"
+
+[project.entry-points.pytest11]
+agentcheck = "agentcheck.plugin"
+
+[dependency-groups]
+dev = [
+  "anthropic>=2.0",
+  "mypy>=1.13",
+  "pytest-xdist>=3.6",
+  "ruff>=0.8",
+  "types-pyyaml>=6.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agentcheck"]
+
+[tool.ruff]
+line-length = 120
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.mypy]
+strict = true
+files = ["src", "examples"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "examples"]
