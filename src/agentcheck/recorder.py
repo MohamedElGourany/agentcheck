@@ -114,7 +114,7 @@ class Recorder:
             interaction = self._tape[index]
             self._seen.append(interaction)
         headers = dict(interaction.headers)
-        if interaction.status == 429 or interaction.status >= 500:
+        if interaction.status in (408, 409, 429) or interaction.status >= 500:
             headers["retry-after-ms"] = "1"  # The client will retry. There is nothing to wait for.
         return httpx2.Response(interaction.status, headers=headers, stream=Chunks(list(chunks(interaction.body))))
 
@@ -167,6 +167,8 @@ class Recorder:
         )
 
     def _how_to_record(self, mode: str = "rewrite") -> str:
+        if not self.test:
+            return 'To record it, use the same path with mode="record", and call save() at the end.'
         command = f"pytest '{self.test}' --agentcheck={mode}"
         if mode == "record-new":
             return f"To record it, which sends real requests:\n  {command}"

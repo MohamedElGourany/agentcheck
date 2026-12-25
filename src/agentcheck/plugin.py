@@ -68,6 +68,8 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
             other = owners.setdefault(str(path).casefold(), item.nodeid)
             if other != item.nodeid:
                 raise pytest.UsageError(f"{other} and {item.nodeid} would share the cassette {path}. Rename one.")
+        if (marker := item.get_closest_marker("cassette")) and (marker.args or set(marker.kwargs) - {"allow_unplayed"}):
+            raise pytest.UsageError(f"{item.nodeid}: the cassette marker only takes allow_unplayed=True.")
         if uses_cassette(item):
             # First in line, so that requests made by other fixtures are recorded too.
             item.fixturenames[:] = ["cassette", *(name for name in item.fixturenames if name != "cassette")]

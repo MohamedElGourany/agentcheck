@@ -193,6 +193,13 @@ def test_names_that_differ_only_in_case_are_refused(project: pytest.Pytester) ->
     result.stderr.fnmatch_lines(["*would share the cassette*"])
 
 
+def test_a_misspelled_marker_is_refused(project: pytest.Pytester) -> None:
+    edit(project, "test_agent.py", "def test", "import pytest\n@pytest.mark.cassette(allow_unused=True)\ndef test")
+    result = project.runpytest()
+    assert result.ret == pytest.ExitCode.USAGE_ERROR
+    result.stderr.fnmatch_lines(["*only takes allow_unplayed=True*"])
+
+
 def test_ci_only_replays(project: pytest.Pytester, server: Server, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("CI", "true")
     for mode in ("record-new", "rewrite"):
@@ -318,6 +325,14 @@ def test_too_many_failures_stop_early(project: pytest.Pytester, server: Server) 
         ]
     )
     assert len(server.requests) == 5
+
+
+def test_the_failure_is_shown_when_one_is_already_too_many(project: pytest.Pytester, server: Server) -> None:
+    project.makepyfile(test_agent=REPEATED.replace("runs=20, confidence=0.9", "runs=14"))
+    server.replies = answers(1)
+    result = project.runpytest("--agentcheck=record-new")
+    result.assert_outcomes(passed=1, failed=1)
+    result.stdout.fnmatch_lines(["0 of 1 runs passed. It takes 14 of 14*", "*assert 'Hm.' == 'Hello!'*"])
 
 
 @pytest.mark.parametrize(("status", "counted"), [(529, False), (429, False), (400, True)])

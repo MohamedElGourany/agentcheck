@@ -89,7 +89,7 @@ When the `CI` variable is set, only replay is allowed.
 | `assert_max_turns(n)` | the model was asked more often |
 | `assert_max_tokens(n)` | input and output together used more |
 
-`arguments` lists only what matters. A value can also be a regular expression or a function. A failure shows the whole run and marks the step:
+`arguments` lists only what matters. A value can also be a regular expression or a function. A failure shows the whole run and marks the step. This test expected an amount of 25:
 
 ```
 AssertionError: issue_refund was called, but not with the expected arguments.

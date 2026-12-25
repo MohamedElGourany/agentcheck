@@ -56,7 +56,8 @@ def run_repeatedly(item: pytest.Item, nextitem: pytest.Item | None, goal: Goal) 
     """Runs the test with fresh fixtures each time, and yields the reports of a single test."""
     passed = failed = 0
     seconds = 0.0
-    first_failure: tuple[int, pytest.TestReport] | None = None
+    first_failure = ""
+    output: list[tuple[str, str]] = []
     while passed < goal.needed and failed <= goal.runs - goal.needed:
         item.stash[_error] = None
         # Naming the parent as what comes next takes down the test's own fixtures, and keeps those of its module.
@@ -80,16 +81,15 @@ def run_repeatedly(item: pytest.Item, nextitem: pytest.Item | None, goal: Goal) 
             passed += 1
         else:
             failed += 1
-            first_failure = first_failure or (passed + failed, call)
+            if failed == 1:
+                first_failure = f"The first run that failed was run {passed + failed}:\n\n{call.longreprtext}"
+                output = call.sections
     summary = _summarise(goal, passed, failed)
     item.user_properties.append((SUMMARY, f"{item.nodeid}: {summary}"))
     call.duration = seconds
     call.outcome = "passed" if passed >= goal.needed else "failed"
-    call.longrepr = None
-    if call.failed and first_failure:
-        number, report = first_failure
-        call.longrepr = f"{summary}\n\nThe first run that failed was run {number}:\n\n{report.longreprtext}"
-        call.sections = report.sections
+    call.longrepr = f"{summary}\n\n{first_failure}" if call.failed else None
+    call.sections = output if call.failed else call.sections
     yield setup
     yield call
     yield _take_down(item, nextitem)

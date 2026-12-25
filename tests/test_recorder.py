@@ -178,6 +178,20 @@ def test_async_clients_and_requests_at_the_same_time(server: Server, tmp_path: P
     assert recorder.unplayed() == ""
 
 
+def test_an_unexpected_request_gets_through_an_async_client(server: Server, tmp_path: Path) -> None:
+    async def act() -> None:
+        async with anthropic.AsyncAnthropic(api_key=KEY, base_url=server.url) as client:
+            asking = client.messages.create(model="m", max_tokens=9, messages=QUESTION)  # type: ignore[arg-type]
+            await asyncio.gather(asking, asyncio.sleep(0))
+
+    with (
+        Recorder(tmp_path / "none.yaml"),
+        pytest.raises(UnexpectedRequest, match=r"no recording[^$]*test_recorder.py:\d+"),
+    ):
+        asyncio.run(act())
+    assert server.requests == []
+
+
 def test_threads(server: Server, tmp_path: Path) -> None:
     server.replies = [lambda request: Reply(text(f"answer {request['max_tokens']}"))]
 
