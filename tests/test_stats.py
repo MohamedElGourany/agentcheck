@@ -2,7 +2,7 @@ import math
 
 import pytest
 
-from agentcheck.stats import chance_of, lower_bound, passes_needed, runs_needed
+from agentcheck.stats import chance_of, passes_needed, runs_needed
 
 
 def test_chance_against_the_definition() -> None:
@@ -10,16 +10,6 @@ def test_chance_against_the_definition() -> None:
     assert chance_of(15, 20, 0.7) == pytest.approx(exact)
     assert chance_of(0, 20, 0.7) == 1
     assert chance_of(900, 1000, 0.9) == pytest.approx(0.54, abs=0.02)
-
-
-@pytest.mark.parametrize(
-    ("passed", "runs", "bound"),
-    # For all runs passed the bound is alpha ** (1 / n). The others are the lower ends of 90% two-sided
-    # Clopper-Pearson intervals, as in published tables.
-    [(10, 10, 0.05**0.1), (59, 59, 0.05 ** (1 / 59)), (5, 10, 0.2224), (0, 10, 0.0)],
-)
-def test_lower_bound(passed: int, runs: int, bound: float) -> None:
-    assert lower_bound(passed, runs, 0.95) == pytest.approx(bound, abs=1e-4)
 
 
 @pytest.mark.parametrize("rate", [0.5, 0.8, 0.9, 0.99])
@@ -32,7 +22,6 @@ def test_an_agent_at_the_required_rate_rarely_passes(rate: float, runs: int) -> 
         return
     assert runs >= runs_needed(rate, 0.95)
     assert chance_of(needed, runs, rate) <= 0.05 < chance_of(needed - 1, runs, rate)
-    assert lower_bound(needed, runs, 0.95) >= rate > lower_bound(needed - 1, runs, 0.95)
 
 
 def test_numbers_in_the_documentation() -> None:

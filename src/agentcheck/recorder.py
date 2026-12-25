@@ -90,7 +90,7 @@ class Recorder:
         numbers = ", ".join(str(index + 1) for index in self._waiting)
         return (
             f"The agent made fewer requests than recorded: {len(self._waiting)} of {len(self._tape)} "
-            f"were never sent (number {numbers}).\n\n  cassette  {_relative(self.path)}\n\n"
+            f"were never sent (number {numbers}).\n\n  cassette  {relative(self.path)}\n\n"
             f"{self._how_to_record()}\n"
             "If it varies how many requests are made, mark the test with @pytest.mark.cassette(allow_unplayed=True)."
         )
@@ -143,7 +143,7 @@ class Recorder:
     # Messages.
 
     def _explain(self, sent: Request) -> str:
-        details = {"cassette": _relative(self.path), "request": f"{sent.method} {sent.url}"}
+        details = {"cassette": relative(self.path), "request": f"{sent.method} {sent.url}"}
         if place := _find_caller():
             details["sent from"] = place
         facts = _table(details)
@@ -187,7 +187,7 @@ def _table(facts: Mapping[str, str]) -> str:
     return "\n".join(f"  {name:<10}{value}" for name, value in facts.items())
 
 
-def _relative(path: Path) -> str:
+def relative(path: Path) -> str:
     try:
         return str(path.resolve().relative_to(Path.cwd()))
     except ValueError:
@@ -204,7 +204,7 @@ def _find_caller() -> str:
     while frame:
         name = frame.f_code.co_filename
         if not name.startswith((*_LIBRARIES, _HERE, "<")) and "site-packages" not in name:
-            return f"{_relative(Path(name))}:{frame.f_lineno} in {frame.f_code.co_name}"
+            return f"{relative(Path(name))}:{frame.f_lineno} in {frame.f_code.co_name}"
         if frame.f_back is None:
             break
         frame = frame.f_back

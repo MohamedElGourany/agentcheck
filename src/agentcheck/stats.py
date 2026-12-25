@@ -1,9 +1,9 @@
-"""What a number of passed runs says about the true pass rate.
+"""How many runs have to pass before luck is an unlikely explanation.
 
-The bound is the exact one for the binomial distribution (Clopper-Pearson), one-sided. The Wilson interval is more
-common and easier to compute, but too generous for the high pass rates that tests ask for: after 11 passes in 11
-runs, it reports at least 80% with 95% confidence, although an agent that is right 80% of the time gets there in 8.6%
-of all cases. The exact bound asks for 14.
+This is the exact binomial test, which is the same as asking for the lower end of a one-sided Clopper-Pearson
+interval. The Wilson interval is better known, but too generous for the high pass rates that tests ask for: after 11
+passes in 11 runs it reports at least 80% with 95% confidence, although an agent that is right 80% of the time gets
+there in 8.6% of all cases. The exact test asks for 14.
 """
 
 import math
@@ -22,18 +22,6 @@ def chance_of(passed: int, runs: int, rate: float) -> float:
         )
         for k in range(passed, runs + 1)
     )
-
-
-def lower_bound(passed: int, runs: int, confidence: float) -> float:
-    """The pass rate is at least this high, with the given confidence."""
-    low, high = 0.0, passed / runs
-    for _ in range(50):
-        middle = (low + high) / 2
-        if chance_of(passed, runs, middle) <= 1 - confidence:
-            low = middle
-        else:
-            high = middle
-    return low
 
 
 def passes_needed(runs: int, rate: float, confidence: float) -> int | None:
