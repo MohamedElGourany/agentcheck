@@ -31,7 +31,7 @@ dev = [
 requires-dist = [
     { name = "httpx2", specifier = ">=2.0" },
     { name = "pytest", specifier = ">=8.4" },
-    { name = "pyyaml", specifier = ">=6.0" },
+    { name = "pyyaml", specifier = ">=6.0.2" },
 ]
 
 [package.metadata.requires-dev]
@@ -40,7 +40,7 @@ dev = [
     { name = "mypy", specifier = ">=1.13" },
     { name = "pytest-xdist", specifier = ">=3.6" },
     { name = "ruff", specifier = ">=0.8" },
-    { name = "types-pyyaml", specifier = ">=6.0" },
+    { name = "types-pyyaml", specifier = ">=6.0.2" },
 ]
 
 [[package]]

@@ -92,6 +92,10 @@ issue_refund was called, but not with the expected arguments.
     )
 
 
+def is_small(amount: int) -> bool:
+    return amount < 10
+
+
 @pytest.mark.parametrize(
     ("check", "args", "expected"),
     [
@@ -100,6 +104,12 @@ issue_refund was called, but not with the expected arguments.
         ("assert_called", ("issue_refund", {"to": "card"}), "<-- to is missing"),
         ("assert_called", ("issue_refund", {"amount": True}), "<-- amount is 40, expected true"),
         ("assert_called", ("issue_refund", {"order": re.compile("^B")}), "expected a match for '^B'"),
+        (
+            "assert_called",
+            ("issue_refund", {"amount": lambda n: n < 9}),
+            "is 40, expected a value that passes the check",
+        ),
+        ("assert_called", ("issue_refund", {"amount": is_small}), "that passes is_small"),
         ("assert_not_called", ("issue_refund",), "<-- not allowed"),
         ("assert_called_before", ("issue_refund", "lookup_order"), "<-- before issue_refund"),
         ("assert_called_before", ("send_email", "issue_refund"), "send_email was never called"),

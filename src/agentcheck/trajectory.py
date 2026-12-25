@@ -175,7 +175,8 @@ def _expected(value: Any) -> str:
     if isinstance(value, re.Pattern):
         return f"a match for {value.pattern!r}"
     if callable(value):
-        return f"a value that {getattr(value, '__name__', repr(value))} accepts"
+        name = getattr(value, "__name__", "<lambda>")
+        return "a value that passes the check" if name == "<lambda>" else f"a value that passes {name}"
     try:
         return json.dumps(value, ensure_ascii=False)
     except (TypeError, ValueError):
