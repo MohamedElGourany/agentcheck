@@ -179,14 +179,30 @@ def _pack_response(interaction: Interaction) -> dict[str, Any]:
 def _pack_body(body: Body | None) -> dict[str, Any]:
     if body is None:
         return {}
-    return {body.kind: [_OneLine(event) for event in body.value] if body.kind == "events" else body.value}
+    return {body.kind: [_pack_event(event) for event in body.value] if body.kind == "events" else body.value}
 
 
 def _unpack_body(packed: dict[str, Any]) -> Body | None:
     for kind in KINDS:
         if kind in packed:
-            return Body(kind, packed[kind])
+            value = packed[kind]
+            return Body(kind, [_unpack_event(event) for event in value] if kind == "events" else value)
     return None
+
+
+# Each event takes one line. The Messages API names an event twice, before the data and as the `type` in it. Then the
+# data alone is enough. The long form has no `type`, so the two cannot be confused.
+
+
+def _pack_event(event: dict[str, Any]) -> dict[str, Any]:
+    data = event.get("data")
+    if isinstance(data, dict) and "event" in event and data.get("type") == event["event"]:
+        return _OneLine(data)
+    return _OneLine(event)
+
+
+def _unpack_event(packed: dict[str, Any]) -> dict[str, Any]:
+    return {"event": packed["type"], "data": packed} if "type" in packed else packed
 
 
 class _OneLine(dict[str, Any]):

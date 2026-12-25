@@ -55,6 +55,21 @@ def test_changes_between_turns_survive(tmp_path: Path) -> None:
     assert round_trip(cassette(*requests), tmp_path).interactions == cassette(*requests).interactions
 
 
+def test_events_take_one_line_each(tmp_path: Path) -> None:
+    events = [
+        {"event": "ping", "data": {"type": "ping", "text": "a\nb"}},  # Named twice, so written once.
+        {"event": "ping", "data": {"type": "pong"}},
+        {"data": {"type": "ping"}},
+        {"event": "ping", "data": {"text": "x", "data": 1}},
+        {"event": "ping", "data": ["type"]},
+        {"text": "[DONE]"},
+    ]
+    tape = Cassette([Interaction(request([]), 200, {}, Body("events", events))])
+    assert round_trip(tape, tmp_path).interactions == tape.interactions
+    assert '- {type: ping, text: "a\\nb"}\n' in dump(tape)
+    assert dump(tape).endswith("- {text: '[DONE]'}\n")
+
+
 def test_a_changed_prompt_is_a_small_git_diff(tmp_path: Path) -> None:
     messages = [{"role": "user", "content": f"message {number}"} for number in range(7)]
     prompt = "You sort mail.\nBe brief.\nNever guess."
